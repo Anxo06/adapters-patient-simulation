@@ -1,0 +1,11 @@
+torch>=2.2
+transformers>=4.44
+peft>=0.18.0
+accelerate>=0.32
+bitsandbytes>=0.43
+sentencepiece
+safetensors
+python-dotenv
+tqdm
+datasets>=2.20
+trl>=0.11
