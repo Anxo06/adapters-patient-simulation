@@ -1,0 +1,50 @@
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+venvsingularity/
+
+# Local caches
+.cache/
+.cache-*/
+.huggingface/
+
+# OS/editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Runtime outputs and logs
+outputs/
+output/
+replicated-*/
+slurm_logs/
+slurm-*.out
+slurm-*.err
+*.log
+*.tmp
+
+# Local or licensed datasets should be supplied by users, not committed by accident.
+data/
+old-conversations/
+Persona_Train_Data/
+
+# Training checkpoints are not needed for adapter inference and may be large.
+persona-adapters/**/checkpoint-*/
+persona-adapters/**/optimizer.pt
+persona-adapters/**/scheduler.pt
+persona-adapters/**/rng_state.pth
+persona-adapters/**/trainer_state.json
+persona-adapters/**/training_args.bin

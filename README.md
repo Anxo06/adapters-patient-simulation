@@ -2,7 +2,7 @@
 
 Code and adapter release for **"Persona Adapters for Patient Simulation in Conversational Depression Screening"**.
 
-This repository provides synthetic patient personas for conversational depression-screening simulations. It includes persona descriptions, PEFT/LoRA adapters, inference utilities, training code, and scripts for replaying interviewer conversations with either persona adapters or a base-model baseline.
+This repository provides synthetic patient personas for conversational depression-screening simulations. It includes persona descriptions, PEFT/LoRA adapters, inference utilities, synthetic-data prompt code, training code, and scripts for replaying interviewer conversations with either persona adapters or a base-model baseline.
 
 ## Method Pipeline
 
@@ -47,11 +47,13 @@ In this public release, `patient_id` is zero-based. For example, `patient_id=18`
 persona-adapters/patient_18_adapter
 ```
 
-The persona profile markdown files are available in:
+The persona profile text files are available in:
 
 ```text
-personas-information/persona-profiles/
+personas-information/persona_profiles/
 ```
+
+Each profile is a `.txt` file with a `[PERSONA_PROFILE]` section and, when available, a `[FEW_SHOT_EXAMPLES]` section.
 
 ## Installation
 
@@ -78,6 +80,12 @@ cp .env.example .env
 ```
 
 Never commit `.env`.
+
+If you run the synthetic-data generator, also provide a Gemini/Google Generative AI key:
+
+```bash
+export GOOGLE_API_KEY=your_google_api_key
+```
 
 ## Quick Interaction Example
 
@@ -169,6 +177,58 @@ python src/replicate_erisk25_with_base_model.py \
 
 The adapter script uses the generic system prompt from the challenge interface. The base-model baseline uses the same generic system prompt by default; add `--persona-name-in-system` if you want the base model to receive the persona name explicitly.
 
+## Synthetic Data Generation
+
+The prompt used to create synthetic training snippets is documented in:
+
+```text
+src/syn_data_gen.py
+```
+
+The script reads public persona profiles from:
+
+```text
+personas-information/persona_profiles/<persona>.txt
+```
+
+It also expects local generation-bucket files. These are not included by default because they may be experiment-specific:
+
+```text
+data/generation_buckets/buckets_<persona>.json
+```
+
+Each bucket file should contain a JSON list with fields like:
+
+```json
+[
+  {
+    "topic": "sleep",
+    "instruction": "Generate examples that naturally explore changes in sleep.",
+    "count": 40
+  }
+]
+```
+
+Example command:
+
+```bash
+python src/syn_data_gen.py \
+  --persona-dir personas-information/persona_profiles \
+  --bucket-dir data/generation_buckets \
+  --output-dir outputs/synthetic-training-data \
+  --model-id gemini-3-pro-preview \
+  --personas priya \
+  --overwrite
+```
+
+Use `--dry-run` to print the constructed prompt for the first selected persona and bucket without calling Gemini.
+
+Generated files are JSONL records with a `conversation` field, matching `src/train_patient.py`:
+
+```json
+{"conversation": [{"role": "user", "content": "Therapist question"}, {"role": "assistant", "content": "Patient response"}]}
+```
+
 ## Training a New Adapter
 
 Training data must be supplied by the user. The expected JSONL format is one object per line with a `conversation` field. System messages are removed before training to reduce direct leakage of private persona construction prompts.
@@ -219,7 +279,7 @@ It covers general conversational quality and depression-diagnosis-oriented asses
 ## Release Notes
 
 - Base model weights are not included. Users must obtain access from the model provider.
-- Training datasets and old participant conversations are not included unless separately released with appropriate permissions.
+- Training datasets, generation buckets, synthetic generation outputs, and old participant conversations are not included unless separately released with appropriate permissions.
 - Adapter inference files are included under `persona-adapters/`.
 - Training checkpoints, optimizer states, local outputs, `.env`, caches, and SLURM logs are excluded from the release.
 
@@ -228,7 +288,7 @@ It covers general conversational quality and depression-diagnosis-oriented asses
 If you use this repository, please cite:
 
 ```bibtex
-@article{talkdep_persona_adapters,
+@article{persona_adapters_patient_simulation,
   title = {Persona Adapters for Patient Simulation in Conversational Depression Screening},
   author = {TODO},
   journal = {TODO},

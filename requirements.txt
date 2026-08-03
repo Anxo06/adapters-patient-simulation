@@ -9,3 +9,4 @@ python-dotenv
 tqdm
 datasets>=2.20
 trl>=0.11
+google-generativeai>=0.8.0
